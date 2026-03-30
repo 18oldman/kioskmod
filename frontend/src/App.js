@@ -1,52 +1,116 @@
-import { useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
+import Header from "@/components/Header";
+import MainMenu from "@/components/MainMenu";
+import ContentPage from "@/components/ContentPage";
+import PDFViewer from "@/components/PDFViewer";
+import VideoOverlay from "@/components/VideoOverlay";
+import { translations } from "@/utils/translations";
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
-
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
-  };
-
-  useEffect(() => {
-    helloWorldApi();
-  }, []);
-
-  return (
-    <div>
-      <header className="App-header">
-        <a
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
-  );
-};
+const INACTIVITY_TIME = 300000; // 5 minutes
 
 function App() {
+  const [language, setLanguage] = useState('ru');
+  const [currentPage, setCurrentPage] = useState('home');
+  const [pdfUrl, setPdfUrl] = useState(null);
+  const [showVideo, setShowVideo] = useState(false);
+  const [videoAutoplay, setVideoAutoplay] = useState(true);
+
+  const t = translations[language];
+
+  const resetInactivityTimer = useCallback(() => {
+    window.clearTimeout(window.inactivityTimer);
+    if (showVideo) return;
+    
+    window.inactivityTimer = window.setTimeout(() => {
+      if (videoAutoplay) {
+        setShowVideo(true);
+      } else {
+        setCurrentPage('home');
+      }
+    }, INACTIVITY_TIME);
+  }, [videoAutoplay, showVideo]);
+
+  useEffect(() => {
+    const events = ['click', 'touchstart', 'mousemove', 'keydown'];
+    events.forEach(event => {
+      document.addEventListener(event, resetInactivityTimer, { passive: true });
+    });
+    resetInactivityTimer();
+
+    return () => {
+      events.forEach(event => {
+        document.removeEventListener(event, resetInactivityTimer);
+      });
+      window.clearTimeout(window.inactivityTimer);
+    };
+  }, [resetInactivityTimer]);
+
+  const handleCloseVideo = () => {
+    setShowVideo(false);
+    setCurrentPage('home');
+    resetInactivityTimer();
+  };
+
+  const handleOpenPDF = (url) => {
+    setPdfUrl(url);
+  };
+
+  const handleClosePDF = () => {
+    setPdfUrl(null);
+  };
+
+  const handleNavigate = (pageId) => {
+    setCurrentPage(pageId);
+    resetInactivityTimer();
+  };
+
+  const handleGoHome = () => {
+    setCurrentPage('home');
+    resetInactivityTimer();
+  };
+
   return (
-    <div className="App">
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
+    <div className="min-h-screen bg-gradient-to-br from-[#e72f6d] to-[#643684] font-body">
+      <div className="max-w-[1400px] mx-auto p-6 md:p-8 flex flex-col min-h-screen">
+        <Header 
+          language={language} 
+          setLanguage={setLanguage} 
+          t={t}
+        />
+        
+        <main className="flex-1 mt-8">
+          {currentPage === 'home' ? (
+            <MainMenu 
+              t={t} 
+              onNavigate={handleNavigate}
+              language={language}
+            />
+          ) : (
+            <ContentPage 
+              pageId={currentPage}
+              t={t}
+              language={language}
+              onGoBack={handleGoHome}
+              onOpenPDF={handleOpenPDF}
+              videoAutoplay={videoAutoplay}
+              setVideoAutoplay={setVideoAutoplay}
+            />
+          )}
+        </main>
+      </div>
+
+      {pdfUrl && (
+        <PDFViewer 
+          url={pdfUrl} 
+          onClose={handleClosePDF}
+          t={t}
+        />
+      )}
+
+      {showVideo && (
+        <VideoOverlay onClose={handleCloseVideo} />
+      )}
     </div>
   );
 }

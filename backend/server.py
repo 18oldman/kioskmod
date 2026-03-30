@@ -1,4 +1,5 @@
 from fastapi import FastAPI, APIRouter
+from fastapi.staticfiles import StaticFiles
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -20,7 +21,7 @@ client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
 # Create the main app without a prefix
-app = FastAPI()
+app = FastAPI(title="БГКСО Information Kiosk API")
 
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
@@ -28,7 +29,7 @@ api_router = APIRouter(prefix="/api")
 
 # Define Models
 class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
+    model_config = ConfigDict(extra="ignore")
     
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     client_name: str
@@ -37,17 +38,53 @@ class StatusCheck(BaseModel):
 class StatusCheckCreate(BaseModel):
     client_name: str
 
+class MenuItem(BaseModel):
+    id: str
+    name_ru: str
+    name_en: str
+    icon: str
+
+class Document(BaseModel):
+    id: str
+    name: str
+    url: str
+    year: int | None = None
+    category: str
+
+# Static menu items data
+MENU_ITEMS = [
+    {"id": "admin", "name_ru": "Одно окно", "name_en": "One Window", "icon": "FileSignature"},
+    {"id": "rukovodstvo", "name_ru": "Руководство", "name_en": "Management", "icon": "Users"},
+    {"id": "grafik", "name_ru": "График приёма", "name_en": "Reception Schedule", "icon": "Clock"},
+    {"id": "profsoyuz", "name_ru": "Первичная профсоюзная организация", "name_en": "Trade Union", "icon": "Handshake"},
+    {"id": "struktura", "name_ru": "Структура", "name_en": "Structure", "icon": "Network"},
+    {"id": "kontakty", "name_ru": "Контакты", "name_en": "Contacts", "icon": "BookUser"},
+    {"id": "sait", "name_ru": "Официальный сайт", "name_en": "Official Website", "icon": "Globe"},
+    {"id": "produkciya", "name_ru": "Предприятия – заказчики кадров", "name_en": "Partner Enterprises", "icon": "Box"},
+    {"id": "video-mode", "name_ru": "Виртуальный музей", "name_en": "Virtual Museum", "icon": "Video"},
+    {"id": "doc-schedule", "name_ru": "Расписания (документы)", "name_en": "Schedules (documents)", "icon": "FileText"},
+]
+
+
 # Add your routes to the router instead of directly to app
 @api_router.get("/")
 async def root():
-    return {"message": "Hello World"}
+    return {"message": "БГКСО Information Kiosk API", "version": "1.0.0"}
+
+@api_router.get("/health")
+async def health_check():
+    return {"status": "healthy", "timestamp": datetime.now(timezone.utc).isoformat()}
+
+@api_router.get("/menu", response_model=List[MenuItem])
+async def get_menu_items():
+    """Get all menu items for the kiosk"""
+    return MENU_ITEMS
 
 @api_router.post("/status", response_model=StatusCheck)
 async def create_status_check(input: StatusCheckCreate):
     status_dict = input.model_dump()
     status_obj = StatusCheck(**status_dict)
     
-    # Convert to dict and serialize datetime to ISO string for MongoDB
     doc = status_obj.model_dump()
     doc['timestamp'] = doc['timestamp'].isoformat()
     
@@ -56,10 +93,8 @@ async def create_status_check(input: StatusCheckCreate):
 
 @api_router.get("/status", response_model=List[StatusCheck])
 async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
     status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
     
-    # Convert ISO string timestamps back to datetime objects
     for check in status_checks:
         if isinstance(check['timestamp'], str):
             check['timestamp'] = datetime.fromisoformat(check['timestamp'])
