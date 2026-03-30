@@ -1,0 +1,79 @@
+{
+  "theme": "dark",
+  "archetype": "Archetype 5 (Jewel & Luxury - Adapted for Kiosk)",
+  "colors": {
+    "background": "bg-gradient-to-br from-[#e72f6d] to-[#643684]",
+    "primary": "#ffffff",
+    "surface_glass": "bg-white/10 backdrop-blur-2xl border border-white/20",
+    "surface_glass_hover": "hover:bg-white/20 hover:border-white/40 transition-all duration-300",
+    "text_primary": "text-white",
+    "text_secondary": "text-white/80",
+    "text_accent": "text-[#e72f6d]"
+  },
+  "typography": {
+    "font_family_heading": "Manrope",
+    "font_family_body": "IBM Plex Sans",
+    "h1": "text-4xl sm:text-5xl lg:text-6xl font-black tracking-tighter text-white",
+    "h2": "text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white",
+    "h3": "text-xl sm:text-2xl font-semibold text-white",
+    "body_large": "text-lg sm:text-xl font-medium text-white/90",
+    "body": "text-base text-white/80"
+  },
+  "layout": {
+    "spacing_scale": "Generous spacing. p-6, p-8 for cards. gap-6 or gap-8 for grids.",
+    "bento_grid": "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 auto-rows-[200px] md:auto-rows-[250px]",
+    "card_radius": "rounded-3xl",
+    "container": "max-w-[1400px] mx-auto p-6 md:p-12"
+  },
+  "components": {
+    "card": {
+      "surface": "bg-white/10 backdrop-blur-2xl border border-white/20 rounded-3xl p-8 flex flex-col justify-end relative overflow-hidden group shadow-[0_8px_32px_rgba(0,0,0,0.12)]",
+      "hover_state": "hover:-translate-y-2 hover:bg-white/20 transition-all duration-300 ease-out",
+      "text": "text-white text-2xl font-bold tracking-tight z-10",
+      "icon": "absolute top-8 right-8 w-12 h-12 text-white/50 group-hover:text-white transition-colors duration-300"
+    },
+    "header": {
+      "surface": "bg-black/20 backdrop-blur-xl border-b border-white/10 sticky top-0 z-50 px-8 py-6 flex justify-between items-center",
+      "logo": "text-2xl font-black tracking-tighter text-white uppercase",
+      "language_switcher": "flex gap-2 bg-white/10 p-1 rounded-full border border-white/20"
+    },
+    "pdf_viewer": {
+      "container": "w-full h-[80vh] bg-white rounded-3xl overflow-hidden shadow-2xl",
+      "controls": "flex justify-center gap-4 p-4 bg-gray-100 border-b"
+    },
+    "video_player": {
+      "overlay": "fixed inset-0 z-[100] bg-black/90 flex items-center justify-center backdrop-blur-sm",
+      "container": "w-full max-w-[90vw] aspect-video rounded-3xl overflow-hidden shadow-2xl border border-white/20"
+    }
+  },
+  "motion": {
+    "entrance": "Staggered fade-up for bento grid cards. Transform translate-y-8 to 0, opacity 0 to 1.",
+    "hover": "Scale up slightly (scale-105) for icons, transform translate-y-[-8px] for cards."
+  },
+  "media": {
+    "image_urls": [
+      {
+        "url": "https://images.unsplash.com/photo-1760917094679-d33f2ec13110?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1OTN8MHwxfHNlYXJjaHwxfHxjb2xsZWdlJTIwY2FtcHVzJTIwYXJjaGl0ZWN0dXJlfGVufDB8fHx8MTc3NDg1NDM5MXww&ixlib=rb-4.1.0&q=85",
+        "category": "Virtual Museum Thumbnail",
+        "description": "Campus buildings surrounded by trees at sunset"
+      },
+      {
+        "url": "https://images.pexels.com/photos/36615269/pexels-photo-36615269.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "category": "College Building Background",
+        "description": "Exterior view of a modern academic building featuring large glass windows and brick architecture on a sunny day."
+      }
+    ]
+  },
+  "instructions_to_main_agent": [
+    "Implement the background using a fixed full-screen div with tailwind classes: bg-gradient-to-br from-[#e72f6d] to-[#643684]. This is the required original color scheme.",
+    "Use Lucide React for icons representing the 10 menu categories.",
+    "Layout the main menu using a CSS Grid (Bento Grid style) with 3 columns. Span specific items (like Virtual Museum) across 2 columns if necessary to create an interesting asymmetric layout.",
+    "Apply Glassmorphism to all cards and headers: bg-white/10, backdrop-blur-2xl, border border-white/20. Ensure text inside is white or high contrast.",
+    "For the PDF Viewer, use a standard object embed or an iframe to display the PDF, wrapped in a high-quality glass or solid white container.",
+    "Implement a timer that triggers the video player overlay after 5 minutes (300000ms) of inactivity (mouse, touch, keyboard events).",
+    "Add data-testid attributes to all interactive elements, e.g., data-testid='menu-card-management', data-testid='lang-switcher-ru'.",
+    "Ensure the language switcher toggles state between RU and EN. You can mock the translations for now.",
+    "The UI is a Kiosk: make all tap targets large (minimum h-16 for buttons).",
+    "Add 'Manrope' and 'IBM Plex Sans' from Google Fonts to your index.html and update tailwind.config.js to use them."
+  ]
+}
